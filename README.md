@@ -235,7 +235,7 @@ echo "file:   $(grep -c '^#### Scenario:' $F)"
 echo "parser: $(openspec show add-deploy-gate --json --deltas-only \
   | jq '[.deltas[].requirement.scenarios|length]|add')"
 
-sed -i '' 's/^#### Scenario: Skipping canary/### Scenario: Skipping canary/' $F
+sed -i '' 's/^#### Scenario: Skipping canary/### Scenario: Skipping canary/' $F   # macOS; drop the '' on Linux
 
 echo "file:   $(grep -c '^#### Scenario:' $F)"
 echo "parser: $(openspec show add-deploy-gate --json --deltas-only \

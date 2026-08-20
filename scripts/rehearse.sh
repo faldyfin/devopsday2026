@@ -20,6 +20,14 @@ chk() {
   fi
 }
 suite() { npm test 2>&1 | grep -E '^ +Tests ' | tail -1 | sed 's/^ *Tests *//'; }
+# Portable in-place edit. `sed -i` differs between BSD and GNU, and `sed -i''`
+# on macOS silently writes a backup file next to the original - which is how
+# this script first failed its own "working tree clean" check.
+inplace() {
+  local expr=$1 file=$2 tmp
+  tmp=$(mktemp) || return 1
+  sed -e "$expr" "$file" > "$tmp" && mv "$tmp" "$file"
+}
 parsed_scenarios() {
   openspec show add-deploy-gate --json --deltas-only \
     | jq '[.deltas[].requirement.scenarios|length]|add'
@@ -61,7 +69,7 @@ echo "### Act 3 - the silent scenario loss ###"
 F=openspec/changes/add-deploy-gate/specs/deploy-gate/spec.md
 chk "$(grep -c '^#### Scenario:' "$F")" "15" "file declares 15 scenarios"
 chk "$(parsed_scenarios)"               "15" "parser sees 15"
-sed -i'' -e 's/^#### Scenario: Skipping canary/### Scenario: Skipping canary/' "$F"
+inplace 's/^#### Scenario: Skipping canary/### Scenario: Skipping canary/' "$F"
 chk "$(grep -c '^#### Scenario:' "$F")" "14" "one heading broken: file has 14"
 chk "$(parsed_scenarios)"               "13" "one heading broken: parser sees 13"
 chk "$(openspec validate add-deploy-gate --strict 2>&1 | tail -1)" \
