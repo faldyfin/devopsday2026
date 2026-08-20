@@ -1,0 +1,20 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Minimum release age before an update may be proposed. Applied by hand
+    # when this repository chose vitest 4.1.10 over 4.1.11, which was two days
+    # old at the time. Do not lower or remove this except for a documented CVE.
+    cooldown:
+      default-days: 7
+    versioning-strategy: increase
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
