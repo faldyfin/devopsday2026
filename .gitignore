@@ -4,3 +4,7 @@ node_modules/
 
 # seeded design canvas output — regenerate with deck/build.py + seed-canvas
 deck/taming-the-ai-slides.html
+
+# recorded demo output — regenerate with scripts/record-act0.sh
+docs/act0.cast
+docs/act0.gif
