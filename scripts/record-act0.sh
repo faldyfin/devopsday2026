@@ -51,9 +51,9 @@ npm test 2>&1 | grep -E '×' | head -3
 beat 2.6
 
 say "Read what it actually asserts"
-p "npx vitest run evaluate.freeze-window.test.ts"
-npx vitest run src/deploy-gate/evaluate.freeze-window.test.ts 2>&1 \
-  | grep -E 'AssertionError|to deeply equal' | head -2
+p "TZ=UTC npx vitest run evaluate.freeze-window.test.ts"
+TZ=UTC npx vitest run src/deploy-gate/evaluate.freeze-window.test.ts 2>&1 \
+  | grep -E 'AssertionError' | head -1 | cut -c1-88
 beat 1.0
 printf "${Y}  It returned allowed:true for a Friday-evening production deploy.${R}\n"
 beat 3.2
