@@ -1,20 +1,35 @@
-schema: spec-driven
+schema: spec-tdd
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+context: |
+  This repository is the live demo for the DevOpsDays Jakarta 2026 talk
+  "Taming the AI: How Spec-Driven Development Prevents Code Hallucinations".
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  Tech stack: TypeScript (strict), Node 22, Vitest for tests, no web framework -
+  the deploy gate is a plain library plus a thin CLI entry point.
+
+  Purpose of the code: it exists to be demoed on stage in under 15 minutes.
+  Favour a small number of readable files over layers of abstraction. Every
+  file should be legible when projected at the back of a conference room.
+
+  Domain: an internal deployment gate. It decides whether a requested
+  deployment may proceed. The rules are deliberately company-specific, because
+  the whole point of the talk is that a model cannot guess a rule that exists
+  nowhere but in this repository.
+
+  Time handling: all deployment policy decisions are evaluated in the
+  Asia/Jakarta timezone regardless of the server clock. Never use the ambient
+  system timezone for a policy decision.
+
+rules:
+  proposal:
+    - Keep it under one page. This is a demo repo, not a product.
+  specs:
+    - Every scenario must be observable from outside the module - inputs and a
+      decision, never internal function names.
+    - At least one scenario per requirement must be one a model would plausibly
+      get wrong when guessing. That is the point of this repository.
+  tests:
+    - Vitest. Test files live next to the code as `*.test.ts`.
+    - Every test case cites the scenario it covers.
+  tasks:
+    - Each task must name the test that proves it done.
