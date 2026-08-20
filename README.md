@@ -84,6 +84,18 @@ git branch -a           # feat/deploy-gate and demo/naive-implementation both pr
 by checking out three commits; a single uncommitted file makes every checkout
 abort. Run `git stash` or commit before you begin.
 
+Then let the machine check the runbook for you:
+
+```bash
+./scripts/rehearse.sh
+```
+
+It runs every step below, compares the output against what this document
+claims, restores the repository, and exits non-zero if anything drifted. Run it
+the morning of the talk — six OpenSpec releases shipped in the eleven weeks this
+talk was being written, and a release between rehearsal and stage is the
+likeliest way for the demo to break.
+
 Restart your IDE if you changed anything under `.claude/`, or the skills and
 hooks will not be registered.
 
