@@ -1,3 +1,6 @@
 node_modules/
 *.log
 .DS_Store
+
+# seeded design canvas output — regenerate with deck/build.py + seed-canvas
+deck/taming-the-ai-slides.html

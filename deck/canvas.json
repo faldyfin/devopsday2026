@@ -1,0 +1,168 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    },
+    {
+      "file": "Contents.dc.html",
+      "x": 1370,
+      "y": 0,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    },
+    {
+      "file": "Divider01.dc.html",
+      "x": 2740,
+      "y": 0,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    },
+    {
+      "file": "TheBait.dc.html",
+      "x": 4110,
+      "y": 0,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    },
+    {
+      "file": "NotABug.dc.html",
+      "x": 0,
+      "y": 860,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    },
+    {
+      "file": "FourCauses.dc.html",
+      "x": 1370,
+      "y": 860,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    },
+    {
+      "file": "Durability.dc.html",
+      "x": 2740,
+      "y": 860,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    },
+    {
+      "file": "Divider02.dc.html",
+      "x": 4110,
+      "y": 860,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    },
+    {
+      "file": "Vocabulary.dc.html",
+      "x": 0,
+      "y": 1720,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    },
+    {
+      "file": "Mapping.dc.html",
+      "x": 1370,
+      "y": 1720,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    },
+    {
+      "file": "WhereItBreaks.dc.html",
+      "x": 2740,
+      "y": 1720,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    },
+    {
+      "file": "Divider03.dc.html",
+      "x": 4110,
+      "y": 1720,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    },
+    {
+      "file": "TheFork.dc.html",
+      "x": 0,
+      "y": 2580,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    },
+    {
+      "file": "Concede.dc.html",
+      "x": 1370,
+      "y": 2580,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    },
+    {
+      "file": "Ladder.dc.html",
+      "x": 2740,
+      "y": 2580,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    },
+    {
+      "file": "Landscape.dc.html",
+      "x": 4110,
+      "y": 2580,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    },
+    {
+      "file": "Divider04.dc.html",
+      "x": 0,
+      "y": 3440,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    },
+    {
+      "file": "WhenToSkip.dc.html",
+      "x": 1370,
+      "y": 3440,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    },
+    {
+      "file": "Takeaways.dc.html",
+      "x": 2740,
+      "y": 3440,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    },
+    {
+      "file": "ThankYou.dc.html",
+      "x": 4110,
+      "y": 3440,
+      "w": 1280,
+      "h": 720,
+      "print": "fixed"
+    }
+  ],
+  "launch": {
+    "view": "focused",
+    "file": "Main.dc.html"
+  }
+}
