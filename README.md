@@ -209,36 +209,60 @@ ls openspec/changes/add-deploy-gate/
 git show --stat 5769016
 ```
 
-Five markdown files, reviewed in a pull request before a line of TypeScript
-existed. Open the PR in a browser and scroll the spec — a reviewer commenting
+Four markdown artifacts plus a `specs/` directory, all reviewed in a pull
+request before a line of TypeScript existed. Open the PR in a browser and scroll the spec — a reviewer commenting
 on a requirement is the most transferable image in the talk.
 
-Then break it deliberately. Change a scenario heading from four hashes to
-three:
+Then break it deliberately, and watch the validator *not* save you. Change one
+scenario heading from four hashes to three — a plausible typo:
 
 ```bash
-sed -i '' 's/^#### Scenario: Skipping canary/### Scenario: Skipping canary/' \
-  openspec/changes/add-deploy-gate/specs/deploy-gate/spec.md
-openspec validate add-deploy-gate --strict; echo "exit=$?"
+F=openspec/changes/add-deploy-gate/specs/deploy-gate/spec.md
+
+echo "file:   $(grep -c '^#### Scenario:' $F)"
+echo "parser: $(openspec show add-deploy-gate --json --deltas-only \
+  | jq '[.deltas[].requirement.scenarios|length]|add')"
+
+sed -i '' 's/^#### Scenario: Skipping canary/### Scenario: Skipping canary/' $F
+
+echo "file:   $(grep -c '^#### Scenario:' $F)"
+echo "parser: $(openspec show add-deploy-gate --json --deltas-only \
+  | jq '[.deltas[].requirement.scenarios|length]|add')"
+openspec validate add-deploy-gate --strict
 ```
 
+Verified output:
+
 ```
-Change 'add-deploy-gate' has issues
-ℹ [INFO] deploy-gate/spec.md: Header "### Scenario: Skipping canary is rejected"
-  in ADDED Requirements is not a "### Requirement:" header and is ignored by validation.
-✗ [ERROR] deploy-gate/spec.md: ADDED "Environment promotion order" must include
-  at least one scenario
-exit=1
+file:   15
+parser: 15
+             ← one heading changed
+file:   14
+parser: 13
+Change 'add-deploy-gate' is valid
 ```
 
-The requirement still parses. The scenario silently disappears — the spec looks
-complete and asserts nothing. This is `terraform validate`, for requirements,
-and it exits non-zero so CI catches it.
+Read those numbers slowly. One wrong hash removed **two** scenarios from the
+parsed model — the broken heading is read as a requirement header, so it
+swallows the scenario that followed it. And `openspec validate --strict` reports
+the change as **valid**, because the requirement it damaged still has other
+scenarios left.
 
+The validator only objects when a requirement is left with *zero* scenarios.
+Anything short of that is silent: the spec looks complete, reviews clean, and
+quietly asserts less than it did five seconds ago.
+
+That is the argument for the count line the schema forces into `tests.md`:
+
+```
+Scenario count in specs/: 15 · Rows above: 15 · Match: yes
+```
+
+A number you have to write down is what catches the case the validator cannot.
 Put it back:
 
 ```bash
-git checkout openspec/changes/add-deploy-gate/specs/deploy-gate/spec.md
+git checkout $F
 ```
 
 ---
@@ -403,13 +427,18 @@ twenty minutes and a guess.
 ### Resetting between rehearsals
 
 ```bash
+git status --short          # look before you wipe
 git checkout feat/deploy-gate
-git checkout -- .
+git checkout -- .           # DISCARDS every uncommitted change
 rm -rf openspec/changes/demo-gate
-npm test    # 25 passed (25)
+npm test                    # 25 passed (25)
 ```
 
 Nothing holds state, so a clean checkout is a full reset.
+
+> `git checkout -- .` is destructive. It ate an uncommitted edit to this very
+> file while the runbook was being rehearsed. Run `git status --short` first,
+> and `git stash` anything you meant to keep.
 
 ### If something breaks on stage
 
