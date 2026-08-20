@@ -21,7 +21,7 @@ export type Decision =
 /**
  * Standard promotion pipeline. Code moves up one environment at a time.
  */
-const PROMOTION_ORDER: readonly Environment[] = ['dev', 'staging', 'prod']
+const PROMOTION_ORDER: readonly Environment[] = ['dev', 'staging', 'canary', 'prod']
 
 /** Production changes need sign-off from two reviewers. */
 const REQUIRED_APPROVALS = 2
