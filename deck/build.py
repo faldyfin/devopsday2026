@@ -44,11 +44,6 @@ class Component extends DCLogic {
 </html>
 """
 
-def logo(dark):
-    filt = "" if dark else "filter: brightness(0); "
-    return ('<img src="aliz-logo.png" alt="Aliz" style="position: absolute; top: 44px; '
-            'right: 72px; width: 92px; height: 44px; ' + filt + 'opacity: 0.95;">')
-
 def foot(dark, n):
     col = MINT_PL if dark else GREY
     return ('<div style="position: absolute; bottom: 34px; left: 72px; right: 72px; display: flex; '
@@ -62,7 +57,7 @@ def shell(body, n, dark=True, bg=None):
             .replace("@@BG@@", bg or (BLUE if dark else OFFWHITE))
             .replace("@@LINK@@", MINT if dark else BLUE_2)
             .replace("@@LINKH@@", YELLOW if dark else SAGE_DK)
-            .replace("@@LOGO@@", logo(dark) + "\n" + foot(dark, n))
+            .replace("@@LOGO@@", foot(dark, n))
             .replace("@@BODY@@", body))
 
 def H1(t, dark=True, size=54):
@@ -383,3 +378,103 @@ json.dump({"artboards": boards, "launch": {"view": "focused", "file": "Main.dc.h
           open("canvas.json", "w"), indent=2)
 
 print("wrote", len(order), "artboards +", "canvas.json")
+
+
+# ── presenter ──────────────────────────────────────────────────────
+# A standalone deck you actually present from: arrow keys, fullscreen,
+# one slide at a time. Built by lifting each artboard's root frame, so the
+# copy never diverges from the canvas.
+PRESENTER = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taming the AI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #02222F; overflow: hidden; }
+  a { color: @@MINT@@; text-decoration: none; }
+  #deck { position: fixed; inset: 0; display: grid; place-items: center; }
+  .slide {
+    position: absolute; width: @@W@@px; height: @@H@@px;
+    transform-origin: center center; opacity: 0; pointer-events: none;
+  }
+  .slide.on { opacity: 1; pointer-events: auto; }
+  #hud {
+    position: fixed; bottom: 14px; right: 18px; z-index: 10;
+    font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px;
+    letter-spacing: 0.08em; color: #4E7182; font-variant-numeric: tabular-nums;
+    background: rgba(2,34,47,0.75); padding: 5px 9px; border-radius: 3px;
+  }
+  #help {
+    position: fixed; bottom: 14px; left: 18px; z-index: 10;
+    font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px;
+    letter-spacing: 0.05em; color: #3D5C6B; transition: opacity 400ms ease;
+  }
+  #help.fade { opacity: 0; }
+  #bar { position: fixed; top: 0; left: 0; height: 3px; background: @@YELLOW@@; z-index: 10; transition: width 160ms ease; }
+  @media (prefers-reduced-motion: reduce) { #bar { transition: none; } }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="deck">
+@@SLIDES@@
+</div>
+<div id="hud"><span id="cur">1</span> / @@N@@</div>
+<div id="help">&larr; &rarr; move &middot; F fullscreen &middot; Home first</div>
+<script>
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0, W = @@W@@, H = @@H@@;
+
+  function fit() {
+    var s = Math.min(window.innerWidth / W, window.innerHeight / H);
+    slides.forEach(function (el) { el.style.transform = 'scale(' + s + ')'; });
+  }
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (el, k) { el.classList.toggle('on', k === i); });
+    document.getElementById('cur').textContent = String(i + 1);
+    document.getElementById('bar').style.width = ((i + 1) / slides.length * 100) + '%';
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'ArrowDown') { e.preventDefault(); show(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'ArrowUp') { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); show(0); }
+    else if (e.key === 'End') { e.preventDefault(); show(slides.length - 1); }
+    else if (e.key === 'f' || e.key === 'F') {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    }
+  });
+
+  // Click / tap advances; the left eighth goes back, for a handheld clicker.
+  document.getElementById('deck').addEventListener('click', function (e) {
+    show(e.clientX < window.innerWidth / 8 ? i - 1 : i + 1);
+  });
+
+  window.addEventListener('resize', fit);
+  fit();
+  show(parseInt((location.hash || '#1').slice(1), 10) - 1 || 0);
+  setTimeout(function () { document.getElementById('help').classList.add('fade'); }, 4000);
+</script>
+</body>
+</html>
+"""
+
+frames = []
+for idx, name in enumerate(order):
+    src = open(name + ".dc.html").read()
+    root = src.split("</helmet>", 1)[1].rsplit("</x-dc>", 1)[0].strip()
+    frames.append('<div class="slide" data-name="' + name + '">' + root + "</div>")
+
+open("taming-the-ai-presenter.html", "w").write(
+    PRESENTER.replace("@@SLIDES@@", "\n".join(frames))
+             .replace("@@W@@", str(W)).replace("@@H@@", str(H))
+             .replace("@@N@@", str(len(order)))
+             .replace("@@MINT@@", MINT).replace("@@YELLOW@@", YELLOW))
+print("wrote taming-the-ai-presenter.html")
