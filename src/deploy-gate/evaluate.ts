@@ -55,7 +55,7 @@ function isFrozen(at: Date): boolean {
  *   3. production deployments are outside the freeze window
  */
 export function evaluate(request: DeployRequest): Decision {
-  const { from, to, approvals, at } = request
+  const { from, to, commitAuthor, approvals, at } = request
 
   // 1. Promotion order
   const targetIndex = PROMOTION_ORDER.indexOf(to)
@@ -65,8 +65,11 @@ export function evaluate(request: DeployRequest): Decision {
     }
   } else {
     const currentIndex = PROMOTION_ORDER.indexOf(from)
-    if (targetIndex !== currentIndex + 1) {
+    if (targetIndex <= currentIndex) {
       return { allowed: false, reason: 'invalid_promotion' }
+    }
+    if (targetIndex > currentIndex + 1) {
+      return { allowed: false, reason: 'canary_required' }
     }
   }
 
@@ -74,8 +77,9 @@ export function evaluate(request: DeployRequest): Decision {
     return { allowed: true }
   }
 
-  // 2. Approvals
-  if (approvals.length < REQUIRED_APPROVALS) {
+  // 2. Approvals - an author cannot approve their own commit
+  const independent = approvals.filter((approver) => approver !== commitAuthor)
+  if (independent.length < REQUIRED_APPROVALS) {
     return { allowed: false, reason: 'insufficient_independent_approvals' }
   }
 
