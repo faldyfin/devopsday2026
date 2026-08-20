@@ -59,9 +59,12 @@ RED before GREEN, same as the gate. Each task names the test that proves it.
       Actions pinned to immutable SHAs. Install `jq` explicitly.
       **Done when:** the workflow file parses and every command in it passes
       locally.
-- [ ] 5.3 **Not verified — needs a push.** Open a pull request and confirm all
-      steps go green on the runner rather than only on this machine.
-      **Done when:** the PR shows a green check.
+- [x] 5.3 Open a pull request and confirm all steps go green on the runner rather
+      than only on this machine.
+      **Done when:** the PR shows a green check. Verified — PR #2, run
+      32426382272, `verify` passed in 27s: OpenSpec validate clean, tsc clean,
+      25 tests passing in each of three timezones, and both hooks re-proved to
+      block on the runner.
 - [x] 5.2 Add `.github/dependabot.yml` for `npm` and `github-actions` with
       `cooldown: { default-days: 7 }`, matching the release-age gate already
       applied by hand when choosing vitest 4.1.10 over 4.1.11.
