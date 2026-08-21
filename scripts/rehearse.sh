@@ -22,10 +22,24 @@ chk() {
     printf '  \033[32m✓\033[0m %s\n' "$3"
   else
     printf '  \033[31m✗\033[0m %s\n      expected [%s]\n      got      [%s]\n' "$3" "$2" "$1"
+    if [ -z "$1" ] && [ -n "${LAST_RAW:-}" ]; then
+      printf '      ── raw output, last 6 lines ──\n'
+      printf '%s' "$LAST_RAW" | tail -6 | sed 's/^/      | /'
+      printf '      ── run ./scripts/diagnose.sh for the full picture ──\n'
+    fi
     FAIL=1
   fi
 }
-suite() { npm test 2>&1 | tr -d '\r' | grep -E '^ +Tests ' | tail -1 | sed 's/^ *Tests *//'; }
+# Captures the suite summary. Strips ANSI escapes and carriage returns, which
+# differ between a pipe and a terminal, and keeps the raw output so a mismatch
+# can explain itself instead of reporting an empty string.
+LAST_RAW=""
+suite() {
+  LAST_RAW=$(npm test 2>&1)
+  printf '%s' "$LAST_RAW" \
+    | sed $'s/\x1b\\[[0-9;]*[a-zA-Z]//g' | tr -d '\r' \
+    | grep -E '^ *Tests ' | tail -1 | sed 's/^ *Tests *//'
+}
 # Portable in-place edit. `sed -i` differs between BSD and GNU, and `sed -i''`
 # on macOS silently writes a backup file next to the original - which is how
 # this script first failed its own "working tree clean" check.
