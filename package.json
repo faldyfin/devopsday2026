@@ -1,0 +1,21 @@
+{
+  "name": "devopsday2026-deploy-gate",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Conference demo: a deployment gate whose rules a model cannot guess.",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "scripts": {
+    "test": "TZ=UTC vitest run",
+    "test:zones": "TZ=UTC vitest run && TZ=America/New_York vitest run && TZ=Asia/Jakarta vitest run",
+    "typecheck": "tsc --noEmit",
+    "gate": "node src/cli.ts"
+  },
+  "devDependencies": {
+    "@types/node": "26.2.0",
+    "typescript": "7.0.2",
+    "vitest": "4.1.10"
+  }
+}

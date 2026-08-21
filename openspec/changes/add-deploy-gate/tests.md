@@ -4,23 +4,24 @@
 
 | Scenario | Test ID | Test file | Status |
 |---|---|---|---|
-| deploy-gate / An allowed decision carries no reason | T1 | `src/deploy-gate/evaluate.decision.test.ts` | red |
-| deploy-gate / A rejected decision carries a stable reason code | T2 | `src/deploy-gate/evaluate.decision.test.ts` | red |
-| deploy-gate / The first rule in precedence order supplies the reason | T15 | `src/deploy-gate/evaluate.decision.test.ts` | red |
-| deploy-gate / Deploying to dev needs no predecessor | T3 | `src/deploy-gate/evaluate.promotion.test.ts` | red |
-| deploy-gate / Promotion to the next environment is allowed | T4 | `src/deploy-gate/evaluate.promotion.test.ts` | red |
-| **deploy-gate / Skipping canary is rejected** | **T5** | `src/deploy-gate/evaluate.promotion.test.ts` | red |
-| deploy-gate / Promoting backwards is rejected | T6 | `src/deploy-gate/evaluate.promotion.test.ts` | red |
-| deploy-gate / Two independent approvals allow the deploy | T7 | `src/deploy-gate/evaluate.approvals.test.ts` | red |
-| **deploy-gate / An approval from the commit author does not count** | **T8** | `src/deploy-gate/evaluate.approvals.test.ts` | red |
-| deploy-gate / A single independent approval is rejected | T9 | `src/deploy-gate/evaluate.approvals.test.ts` | red |
-| deploy-gate / Staging does not require approvals | T10 | `src/deploy-gate/evaluate.approvals.test.ts` | red |
-| deploy-gate / Friday afternoon in Jakarta is frozen | T11 | `src/deploy-gate/evaluate.freeze-window.test.ts` | red |
-| **deploy-gate / A UTC server clock does not shift the window** | **T12** | `src/deploy-gate/evaluate.freeze-window.test.ts` | red |
-| deploy-gate / Monday after 09:00 in Jakarta is open | T13 | `src/deploy-gate/evaluate.freeze-window.test.ts` | red |
-| deploy-gate / The freeze window does not apply below production | T14 | `src/deploy-gate/evaluate.freeze-window.test.ts` | red |
+| deploy-gate / An allowed decision carries no reason | T1 | `src/deploy-gate/evaluate.decision.test.ts` | green |
+| deploy-gate / A rejected decision carries a stable reason code | T2 | `src/deploy-gate/evaluate.decision.test.ts` | green |
+| deploy-gate / The first rule in precedence order supplies the reason | T15 | `src/deploy-gate/evaluate.decision.test.ts` | green |
+| deploy-gate / Deploying to dev needs no predecessor | T3 | `src/deploy-gate/evaluate.promotion.test.ts` | green |
+| deploy-gate / Promotion to the next environment is allowed | T4 | `src/deploy-gate/evaluate.promotion.test.ts` | green |
+| **deploy-gate / Skipping canary is rejected** | **T5** | `src/deploy-gate/evaluate.promotion.test.ts` | green |
+| deploy-gate / Promoting backwards is rejected | T6 | `src/deploy-gate/evaluate.promotion.test.ts` | green |
+| deploy-gate / Two independent approvals allow the deploy | T7 | `src/deploy-gate/evaluate.approvals.test.ts` | green |
+| **deploy-gate / An approval from the commit author does not count** | **T8** | `src/deploy-gate/evaluate.approvals.test.ts` | green |
+| deploy-gate / A single independent approval is rejected | T9 | `src/deploy-gate/evaluate.approvals.test.ts` | green |
+| deploy-gate / Staging does not require approvals | T10 | `src/deploy-gate/evaluate.approvals.test.ts` | green |
+| deploy-gate / Friday afternoon in Jakarta is frozen | T11 | `src/deploy-gate/evaluate.freeze-window.test.ts` | green |
+| **deploy-gate / A UTC server clock does not shift the window** | **T12** | `src/deploy-gate/evaluate.freeze-window.test.ts` | green |
+| deploy-gate / Monday after 09:00 in Jakarta is open | T13 | `src/deploy-gate/evaluate.freeze-window.test.ts` | green |
+| deploy-gate / The freeze window does not apply below production | T14 | `src/deploy-gate/evaluate.freeze-window.test.ts` | green |
 
 **Scenario count in `specs/`:** 15 · **Rows above:** 15 · **Match:** yes
+**Suite status:** 17/17 passing under `TZ=UTC`, `America/New_York` and `Asia/Jakarta`
 
 The three rows in bold are the demo's hallucination targets. Each one has a
 published default that a model reaches for, and each of those defaults produces

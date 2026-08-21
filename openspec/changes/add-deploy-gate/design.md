@@ -73,7 +73,7 @@ breadth here, and colocated `*.test.ts` files mean the coverage matrix in
 - **A future contributor "fixes" the deliberate rules** → the README and the
   spec both state that the three rules are demo fixtures, and the spec is the
   contract a change would have to modify first.
-- **`Intl` timezone data varies across Node builds** → pin Node 22 in
+- **`Intl` timezone data varies across Node builds** → pin Node 26 in
   `.nvmrc` and CI, and assert on the resulting decision rather than on a
   formatted string.
 - **A pure function makes the gate look too easy, undercutting the talk** →
@@ -91,9 +91,21 @@ tree; the gate holds no state.
 
 ## Open Questions
 
-- Does the CLI entry point need to accept a `--at` flag so the freeze window can
-  be demonstrated without changing the system clock? Leaning yes, since changing
-  the clock on a laptop mid-talk is a bad idea.
-- Should the naive, hallucinated implementation be committed on a branch for
-  side-by-side diffing on stage, or only exist in the recorded Act 0? A branch
-  is more convincing and costs one more thing to explain.
+Both questions from the first draft are now resolved:
+
+- **Does the CLI need an `--at` flag?** Yes, and it is implemented. `now` enters
+  the system only at the CLI boundary; the gate never reads the clock. The
+  freeze window can therefore be demonstrated without touching the system
+  clock.
+- **Should the naive implementation live on a branch?** Yes. It sits on
+  `demo/naive-implementation` as three commits, each fixing one hallucination
+  so the failure count peels back 11 → 7 → 3. That progression turned out to
+  be more useful than a single naive commit, because the first fix *masks*
+  nothing: it reveals two further bugs that were hidden behind it.
+
+One question remains, raised during implementation:
+
+- Counting approvals by distinct approver (so one person approving twice is one
+  approval) is not covered by any scenario. It is safer behaviour than a plain
+  filter, but it is currently behaviour without a requirement. Either add a
+  scenario or drop the de-duplication.
