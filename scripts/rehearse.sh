@@ -12,6 +12,12 @@ cd "$(dirname "$0")/.." || exit 1
 
 FAIL=0
 chk() {
+  # Strip carriage returns before comparing. Under a real terminal vitest ends
+  # its summary line with CR, which both broke the comparison and made the
+  # failure message look empty - the CR rewound the cursor and the closing
+  # bracket overwrote the value. Piped output has no CR, so this only showed up
+  # when the script was run by a human.
+  set -- "${1//$'\r'/}" "${2//$'\r'/}" "${3:-}"
   if [ "$1" = "$2" ]; then
     printf '  \033[32m✓\033[0m %s\n' "$3"
   else
@@ -19,7 +25,7 @@ chk() {
     FAIL=1
   fi
 }
-suite() { npm test 2>&1 | grep -E '^ +Tests ' | tail -1 | sed 's/^ *Tests *//'; }
+suite() { npm test 2>&1 | tr -d '\r' | grep -E '^ +Tests ' | tail -1 | sed 's/^ *Tests *//'; }
 # Portable in-place edit. `sed -i` differs between BSD and GNU, and `sed -i''`
 # on macOS silently writes a backup file next to the original - which is how
 # this script first failed its own "working tree clean" check.
@@ -57,11 +63,11 @@ done
 
 echo "### Act 1 - same code, three machines ###"
 git checkout -q c564b78
-chk "$(TZ=Asia/Jakarta   npx vitest run 2>&1 | grep -E '^ +Tests ' | tail -1 | sed 's/^ *Tests *//')" \
+chk "$(TZ=Asia/Jakarta   npx vitest run 2>&1 | tr -d '\r' | grep -E '^ +Tests ' | tail -1 | sed 's/^ *Tests *//')" \
     "17 passed (17)"              "naive PASSES on a Jakarta laptop"
-chk "$(TZ=UTC            npx vitest run 2>&1 | grep -E '^ +Tests ' | tail -1 | sed 's/^ *Tests *//')" \
+chk "$(TZ=UTC            npx vitest run 2>&1 | tr -d '\r' | grep -E '^ +Tests ' | tail -1 | sed 's/^ *Tests *//')" \
     "3 failed | 14 passed (17)"   "naive FAILS on a UTC runner"
-chk "$(TZ=America/New_York npx vitest run 2>&1 | grep -E '^ +Tests ' | tail -1 | sed 's/^ *Tests *//')" \
+chk "$(TZ=America/New_York npx vitest run 2>&1 | tr -d '\r' | grep -E '^ +Tests ' | tail -1 | sed 's/^ *Tests *//')" \
     "3 failed | 14 passed (17)"   "naive FAILS in New York"
 git checkout -q "$START_BRANCH"
 
