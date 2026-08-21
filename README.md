@@ -117,7 +117,7 @@ failure count peels back:
 for ref in 2fcce52 7a2ec9e c564b78; do
   git checkout -q "$ref" || { echo "CHECKOUT FAILED - commit or stash first"; break; }
   echo "$ref  $(git log -1 --format=%s)"
-  npm test 2>&1 | grep -E '^ +Tests ' | tail -1
+  npm test 2>&1 | tail -5
 done
 git checkout -q feat/deploy-gate
 ```
@@ -146,9 +146,9 @@ Then land the punch. Same code, same tests, three different machines:
 
 ```bash
 git checkout c564b78 || exit 1
-TZ=Asia/Jakarta     npx vitest run 2>&1 | grep -E '^ +Tests ' | tail -1
-TZ=UTC              npx vitest run 2>&1 | grep -E '^ +Tests ' | tail -1
-TZ=America/New_York npx vitest run 2>&1 | grep -E '^ +Tests ' | tail -1
+TZ=Asia/Jakarta     npx vitest run 2>&1 | tail -5
+TZ=UTC              npx vitest run 2>&1 | tail -5
+TZ=America/New_York npx vitest run 2>&1 | tail -5
 git checkout -q feat/deploy-gate
 ```
 

@@ -10,6 +10,13 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
+# Vitest colours its summary whenever the terminal advertises colour, and the
+# escape sequence lands BEFORE the leading whitespace - which defeats a plain
+# '^ *Tests' match and returns an empty string. Asking for no colour is the
+# prevention; clean() below is the belt and braces for tools that ignore it.
+export NO_COLOR=1
+FORCE_COLOR=0; export FORCE_COLOR
+
 FAIL=0
 chk() {
   # Strip carriage returns before comparing. Under a real terminal vitest ends
@@ -33,12 +40,19 @@ chk() {
 # Captures the suite summary. Strips ANSI escapes and carriage returns, which
 # differ between a pipe and a terminal, and keeps the raw output so a mismatch
 # can explain itself instead of reporting an empty string.
+# Strips ANSI escapes and carriage returns from captured output.
+clean() { sed $'s/\x1b\\[[0-9;]*[a-zA-Z]//g' | tr -d '\r'; }
+
+# Captures the suite summary, keeping the raw output so a mismatch can explain
+# itself rather than reporting an empty string.
 LAST_RAW=""
 suite() {
   LAST_RAW=$(npm test 2>&1)
-  printf '%s' "$LAST_RAW" \
-    | sed $'s/\x1b\\[[0-9;]*[a-zA-Z]//g' | tr -d '\r' \
-    | grep -E '^ *Tests ' | tail -1 | sed 's/^ *Tests *//'
+  printf '%s' "$LAST_RAW" | clean | grep -E '^ *Tests ' | tail -1 | sed 's/^ *Tests *//'
+}
+tz_suite() {  # $1 = timezone
+  LAST_RAW=$(TZ="$1" npx vitest run 2>&1)
+  printf '%s' "$LAST_RAW" | clean | grep -E '^ *Tests ' | tail -1 | sed 's/^ *Tests *//'
 }
 # Portable in-place edit. `sed -i` differs between BSD and GNU, and `sed -i''`
 # on macOS silently writes a backup file next to the original - which is how
@@ -77,11 +91,11 @@ done
 
 echo "### Act 1 - same code, three machines ###"
 git checkout -q c564b78
-chk "$(TZ=Asia/Jakarta   npx vitest run 2>&1 | tr -d '\r' | grep -E '^ +Tests ' | tail -1 | sed 's/^ *Tests *//')" \
+chk "$(tz_suite Asia/Jakarta)" \
     "17 passed (17)"              "naive PASSES on a Jakarta laptop"
-chk "$(TZ=UTC            npx vitest run 2>&1 | tr -d '\r' | grep -E '^ +Tests ' | tail -1 | sed 's/^ *Tests *//')" \
+chk "$(tz_suite UTC)" \
     "3 failed | 14 passed (17)"   "naive FAILS on a UTC runner"
-chk "$(TZ=America/New_York npx vitest run 2>&1 | tr -d '\r' | grep -E '^ +Tests ' | tail -1 | sed 's/^ *Tests *//')" \
+chk "$(tz_suite America/New_York)" \
     "3 failed | 14 passed (17)"   "naive FAILS in New York"
 git checkout -q "$START_BRANCH"
 
@@ -92,7 +106,7 @@ chk "$(parsed_scenarios)"               "15" "parser sees 15"
 inplace 's/^#### Scenario: Skipping canary/### Scenario: Skipping canary/' "$F"
 chk "$(grep -c '^#### Scenario:' "$F")" "14" "one heading broken: file has 14"
 chk "$(parsed_scenarios)"               "13" "one heading broken: parser sees 13"
-chk "$(openspec validate add-deploy-gate --strict 2>&1 | tail -1)" \
+chk "$(openspec validate add-deploy-gate --strict 2>&1 | clean | tail -1)" \
     "Change 'add-deploy-gate' is valid" "validator still reports valid"
 git checkout -- "$F"
 
